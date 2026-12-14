@@ -39,6 +39,15 @@ Chromatic diffs a branch against that branch's own last build.
 A branch that has not seen `main` in a week diffs against a week-old UI and reports `main`'s changes as its own.
 Both workflows print how far behind `main` the branch is; if it is behind, merge `main` in and read the next run.
 
+## TurboSnap: a story's inputs outside its imports are externals
+
+The Storybook project runs TurboSnap (`--only-changed` in the `publish` job of `chromatic-storybook.yml`) for this repository's own commits: a story is snapshotted again only when a file it imports changed since the baseline, and every other story keeps its old snapshot.
+A fork's pull request, or a branch Dependabot pushed, uploaded by `chromatic-publish.yml` with none of its files on disk, is snapshotted in full.
+TurboSnap follows imports alone, so a file a story depends on some other way never marks it changed, and a change to it is accepted unseen.
+Every such file is an `--externals` entry in that workflow, which retakes every story when it changes: today the assets `staticDirs` serves to the App story (`src/assets/**`), the `index.html` the App story imports with `?raw` (`**/*.html`), and the Vite config the Storybook build loads (`configs/*.{ts,js,mjs}`).
+When a story starts reading something it does not import (a `staticDirs` path, a file fetched at runtime, a build-time define), add it there.
+The Playwright project has no TurboSnap and snapshots every test each run.
+
 ## `?test` injections: an honest fake reaches the real rendering
 
 A Chromatic snapshot has to reach a state deterministically, and a person testing the deployed site wants to reach the same state without setting anything up.
