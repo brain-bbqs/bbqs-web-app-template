@@ -23,6 +23,28 @@ test.describe("Web App Template shell", () => {
     await expect(page.locator("#file-card")).toBeHidden();
   });
 
+  // Chromatic's archive keeps each rule's CSSOM text, not the stylesheet: a declaration that text writes out
+  // empty (the longhands of a shorthand set from a var() beside one of its longhands) loses its value there.
+  test("writes every style rule out whole, as Chromatic's archive reads it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#dropzone")).toBeVisible();
+    const emptied = await page.evaluate(() => {
+      const found: string[] = [];
+      const walk = (rules: CSSRuleList): void => {
+        for (const rule of rules) {
+          if (rule instanceof CSSGroupingRule) walk(rule.cssRules);
+          // A property, not a custom one: Lightning CSS leaves custom properties empty on purpose.
+          else if (rule instanceof CSSStyleRule && /(^|;)\s*[a-z][a-z-]*:\s*;/.test(rule.style.cssText)) {
+            found.push(rule.selectorText);
+          }
+        }
+      };
+      for (const sheet of document.styleSheets) walk(sheet.cssRules);
+      return found;
+    });
+    expect(emptied).toEqual([]);
+  });
+
   test("loads a picked file into the summary card, and Change file brings the picker back", async ({ page }) => {
     await page.goto("/");
     await dropFile(page, { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });

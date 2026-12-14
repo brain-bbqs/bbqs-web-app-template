@@ -33,6 +33,13 @@ The fix is usually a `@media (max-width: 600px)` rule that lets the row wrap or 
   Pin the encoder version in the workflow and print the fixture's hash, so a diff can be traced to it.
   Committing a small fixture is simpler when its license allows.
 
+## The archive keeps the CSSOM's text, so write rules it can write back
+
+The Playwright project's archive records each style rule as the browser's CSSOM writes it (`cssText`), not as the stylesheet spells it, and Chromatic redraws the page from that text.
+A rule that sets a shorthand from a `var()` and then one of its longhands (`background: var(--mark)` beside `background-image: ...`) is drawn correctly in the browser, but its CSSOM text gives the shorthand's longhands empty values, so every snapshot loses that rule's color while no local test fails.
+Set the longhands apart instead (`background-color: var(--mark)` and `background-image: ...`).
+`tests/integration/smoke.spec.ts` fails on any rule whose CSSOM text holds an empty value; keep it.
+
 ## Merge main before reading a diff
 
 Chromatic diffs a branch against that branch's own last build.
