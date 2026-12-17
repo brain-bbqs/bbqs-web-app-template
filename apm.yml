@@ -10,7 +10,7 @@ dependencies:
   apm:
     - git: con/skills
       path: skills/setup-chromatic
-      ref: dd2d0c06d2d00ba8984044e7e3ed7e0ec3f723bc
+      ref: 5d5dba7e0afa087cce9a4924c4195f2e00d05a10
   mcp: []
 includes: auto
 scripts: {}
