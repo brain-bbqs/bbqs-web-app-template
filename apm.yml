@@ -1,4 +1,5 @@
-# Agent skills this repository installs from shared collections, each pinned to a commit.
+# Agent skills this repository installs from shared collections, each pinned to a release; the
+# lock records the commit that release's tag points at.
 # `apm install --frozen` restores them from apm.lock.yaml into .claude/skills/, where the copies are
 # generated and git-ignored: improve a skill in its own repository, then move the pin here.
 name: web-app-template
@@ -10,7 +11,7 @@ dependencies:
   apm:
     - git: con/skills
       path: skills/setup-chromatic
-      ref: 5d5dba7e0afa087cce9a4924c4195f2e00d05a10
+      ref: 0.5.0
   mcp: []
 includes: auto
 scripts: {}

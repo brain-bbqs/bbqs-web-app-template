@@ -7,7 +7,7 @@ dependencies:
   name: setup-chromatic
   host: github.com
   resolved_commit: 5d5dba7e0afa087cce9a4924c4195f2e00d05a10
-  resolved_ref: 5d5dba7e0afa087cce9a4924c4195f2e00d05a10
+  resolved_ref: setup-chromatic--v0.5.0
   version: 0.5.0
   virtual_path: skills/setup-chromatic
   is_virtual: true
@@ -64,6 +64,9 @@ dependencies:
     .claude/skills/setup-chromatic/templates/tests/chromatic/pages.chromatic.test.ts: sha256:b127e17c0c729bea8594c8a4e2d7b8e949ed55b6b5533a078e5356048cfb5f3c
     .claude/skills/setup-chromatic/templates/tests/chromatic/viewports.ts: sha256:af1a957f8a56299b548f25037d703e5c269657612683d8fd5c3c2c9fe1f7e719
   content_hash: sha256:e6fb1ebdf2849922ed5276c405dcf0084c0c706a45cb058837b7b4828cacef61
+  constraint: 0.5.0
+  resolved_tag: setup-chromatic--v0.5.0
+  resolved_at: '2026-12-17T00:39:11+00:00'
   declared_license: MIT
   carried_licenses:
   - path: LICENSE

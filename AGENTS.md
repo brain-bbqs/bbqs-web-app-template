@@ -28,9 +28,9 @@ The other packages are being adopted app by app in the order `docs/ADOPTION.md` 
 
 ## Skills installed from con/skills
 
-`setup-chromatic` is not kept in this repository: `apm.yml` installs it from [con/skills](https://github.com/con/skills), pinned to a commit in `apm.lock.yaml`.
+`setup-chromatic` is not kept in this repository: `apm.yml` installs it from [con/skills](https://github.com/con/skills), pinned to a released version, and `apm.lock.yaml` records the commit that release's tag points at.
 Run `apm install --frozen` before starting work to restore it, with the two con/skills skills it depends on (`analyze-duplicates` and `con-skill-conventions`), into `.claude/skills/` (APM is the `apm-cli` package on PyPI, 0.37 or later for this lockfile).
-Those copies are generated and git-ignored, so a fix to one goes to con/skills as a pull request, and the pin in `apm.yml` then moves to the merged commit.
+Those copies are generated and git-ignored, so a fix to one goes to con/skills as a pull request, and the version in `apm.yml` then moves to the release that carries it.
 Report a failed restore rather than working as if the skill were loaded.
 
 ## When the template is at fault, fix it where it came from
