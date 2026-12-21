@@ -102,7 +102,7 @@ None of this is code, and none of it can be done from the template; each is a se
 - **GitHub Pages**: source is the `gh-pages` branch (the Deploy workflow creates it on the first push to `main`), custom domain `<app-name>.brain-bbqs.org`, with a DNS `CNAME` record for it pointing at `brain-bbqs.github.io`.
   `public/CNAME` is what keeps the custom domain across deploys.
 - **Secrets** (Settings → Secrets and variables → Actions): `CODECOV_TOKEN` (from the Codecov project), `CHROMATIC_STORYBOOK_PROJECT_TOKEN` and `CHROMATIC_PLAYWRIGHT_PROJECT_TOKEN` (two Chromatic projects, one per kind of snapshot; each sibling app has both).
-  Until they exist, the Lint workflow's upload step and the Chromatic publish workflow fail (the two Chromatic build workflows need no token).
+  Until they exist, the Lint workflow's upload step and the `publish` jobs of the two Chromatic workflows fail, saying the secret is not set (their build jobs need no token).
   The `setup-chromatic` skill (installed from [con/skills](https://github.com/con/skills) by `apm install --frozen`, see `AGENTS.md`) walks through creating the two projects and writes the developer-facing section on stories versus Playwright snapshots; the stories, tests, configs and workflows it describes are already here.
 - **Codecov**: add the repository; `.github/.codecov.yml` is already in place.
 - **pre-commit.ci**: install it on the repository; `.pre-commit-config.yaml` already skips the `eslint` hook there.
