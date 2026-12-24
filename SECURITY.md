@@ -24,12 +24,13 @@ Also keep an eye on:
 - **No third-party runtime scripts.** Nothing in `index.html` loads a CDN `<script>` tag.
   A compromised third-party script is the other realistic way a token in storage gets exfiltrated even without a bug in this app's own code, so keep it that way.
 - **Nothing else loaded from a third party.** Every request for a font, stylesheet, image, map tile, data file or analytics beacon tells that server the visitor's IP address, their browser and which app they are on, even when it runs no script.
-  Ship the file with the app instead: a font as an `@fontsource/<family>` package imported in `src/style.css`, library files and map data as bundled assets.
-  Check what a library fetches by default, and add no `preconnect` or `dns-prefetch` hint for another host: a `preconnect` alone already shows it the visitor's IP address.
+  Ship the file with the app instead: a font as an `@fontsource/<family>` package imported at the top of `src/style.css` (as [usage-page](https://github.com/dandi/usage-page) does), library files and map data as bundled assets.
+  Check that the file's license allows that, and give a file you commit its own entry in `REUSE.toml`, which otherwise records it under this repository's own license and copyright.
+  Check what a library fetches by default (Plotly's `geo` maps download their coastlines from `cdn.plot.ly` unless `topojsonURL` points at a copy the app ships), and add no `preconnect` or `dns-prefetch` hint for another host: a `preconnect` alone already shows it the visitor's IP address.
   The services the app exists to use (the EMBER archive and its storage) and links the person clicks are fine.
   A file that truly cannot be shipped, like the GPL-licensed ffmpeg.wasm core in [clip-extractor](https://github.com/brain-bbqs/clip-extractor/blob/main/SECURITY.md), is fetched only when the person starts the feature that needs it, is checked against a pinned version and SHA-256 before use, and is recorded in this file.
   `tests/integration/smoke.spec.ts` fails when the page requests anything from another host on opening; a host the app must contact then goes in `ALLOWED_HOSTS` there, with the reason here.
-  That test sees neither those hints nor what the page requests later, so check both by hand.
+  That test opens only the states listed in it, in the light theme at a desktop width, and misses `preconnect` and `dns-prefetch` hints, WebSockets, the page's icon and anything requested later: check those, the dark theme and a phone width by hand.
 - **Minimal runtime dependencies.** The template ships with none.
   Every added runtime dependency is something that could be compromised upstream and ship code that reads `localStorage`; don't add one without a reason.
 

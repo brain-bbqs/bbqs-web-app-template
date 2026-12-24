@@ -30,7 +30,7 @@ Instead:
 ## Other things to keep true
 
 - No third-party `<script>` tags or CDN includes in `index.html`; only this app's own bundled module loads at runtime.
-- No fonts, stylesheets, images, map tiles, data files or analytics from a third party either; each request tells it the visitor's IP address and which app they are on, so ship the file with the app.
+- No fonts, stylesheets, images, map tiles, data files or analytics from a third party either; each request tells it the visitor's IP address and which app they are on, so ship the file with the app (`SECURITY.md` names the exceptions).
 - Keep runtime dependencies minimal (the template ships with none); a compromised dependency is the other realistic path to a token leaking even without a bug in this app's own code.
 - A user's token goes only to the API that issued it, never forwarded to a companion service; a service that needs a lookup does it with its own server-side key.
 

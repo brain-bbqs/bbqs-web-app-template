@@ -85,7 +85,7 @@ Name the rule, and give just enough of the failure to show why the rule exists.
 - Dynamic strings (file names, API responses, anything a user or a file supplies) reach the DOM through `.textContent`, never by concatenation into `innerHTML`.
   A hardcoded static template assigned via `innerHTML` is fine.
 - No third-party `<script>` tags or CDN includes in `index.html`; only this app's own bundled module loads at runtime.
-  No fonts, stylesheets, images or analytics from another host either: each request gives that host the visitor's IP address, so ship the file with the app.
+  No fonts, stylesheets, images or analytics from a third party either: each request gives it the visitor's IP address, so ship the file with the app (`SECURITY.md` names the exceptions).
   Keep runtime dependencies minimal and each one justified.
 - Controls are drawn as inline SVG stroked with `currentColor` rather than emoji: Windows renders emoji in color presentation, while a stroked path stays monochrome and follows the theme.
   Decorative emoji in body text, marked `aria-hidden`, are fine.

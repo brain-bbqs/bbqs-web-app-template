@@ -84,11 +84,7 @@ Then, for the app itself:
 - **Give every state worth a screenshot a `?test` injection**: extend `TestInjection` in `src/lib/testInjection.ts`, substitute the fake in `src/main.ts` at the one point the real code path would read a file or make a call, and add a row to `docs/README.md`.
   Read the `visual-snapshots` skill before writing one; it says what makes a fake honest.
 - **Add runtime dependencies to `package.json` `dependencies`** only with a reason, and lazy-load anything heavy (ffmpeg.wasm, a video parser) so the first paint stays fast; encoding-helper's `configs/vite.config.ts` shows the chunking rule for that.
-- **Load nothing from a third party**: a request to Google Fonts, an analytics service, a CDN or a map-tile server tells it the visitor's IP address and which app they are on.
-  Ship the file with the app instead: a font as an `@fontsource/<family>` package imported at the top of `src/style.css` ([usage-page](https://github.com/dandi/usage-page) does this with Source Sans 3), library files and map data as bundled assets.
-  Check what a library fetches by default: Plotly's `geo` maps download their coastlines from `cdn.plot.ly` unless `topojsonURL` points at a copy the app ships.
-  The services the app exists to use (the EMBER archive and its storage) and links the person clicks are fine.
-  Where a file truly cannot be shipped (clip-extractor's ffmpeg.wasm core, for its GPL license), fetch it only when the person starts the feature that needs it, pin its version and SHA-256, and record it in `SECURITY.md`.
+- **Load nothing from a third party** (Google Fonts, an analytics service, a CDN, a map-tile server), since each request gives that server the visitor's IP address: ship the file with the app, and read `SECURITY.md` for how and for the exceptions.
 - Do not add a "Clear cache" footer control, sign-in, or an educational toggle unless the app needs one; when it does, use the `@brain-bbqs/*` package that provides it (sign-in is `@brain-bbqs/ember-client` plus the `ui` account menu), or copy the sibling that has it (bbqs-uploader, clip-extractor and encoding-helper respectively) rather than designing a new one.
 
 ## 3. Tests and stories
@@ -98,7 +94,7 @@ Then, for the app itself:
   That harness is `createMainHarness` from `@brain-bbqs/test-utils/vitest`; pass it `canvas` or `observers` if `main.ts` draws or observes at boot, rather than stubbing them by hand.
 - `tests/unit/elements.test.ts` keeps `index.html` and `src/ui/elements.ts` in step through `expectIdContract` from `@brain-bbqs/test-utils/vitest`; register every new id in `getElements()` rather than listing it in `pageOnly`.
 - `tests/integration/smoke.spec.ts` covers the shell; add a spec per feature, driving the page the way a person would, with `?test` injections rather than `page.route` stubbing wherever they reach the same state.
-  It also fails when the page contacts another host on opening; an app that must do so adds that host to `ALLOWED_HOSTS` in the spec and says why in `SECURITY.md`.
+  Its `contacts no host but its own on opening` test fails when a state it opens contacts another host: add each new `?test` state to it, and a host the app must contact to `ALLOWED_HOSTS`, with the reason in `SECURITY.md`.
 - `tests/chromatic/app.chromatic.test.ts` snapshots each page state at every viewport in `VIEWPORTS` and fails on sideways overflow, through `forEachViewport` and `expectNoHorizontalOverflow` from `@brain-bbqs/test-utils/playwright`; add a `forEachViewport` call per new state.
 - A story per component state, in both themes (see `stories/Dropzone.stories.ts`), and keep `stories/App.stories.ts` rendering the real `index.html` with each loaded state applied by hand.
 - Ratchet the coverage thresholds in `configs/vitest.config.ts` to just below what `npm run test:coverage` measures once the app's tests are in.
