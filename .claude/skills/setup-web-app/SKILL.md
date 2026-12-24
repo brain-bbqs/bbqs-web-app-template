@@ -124,7 +124,7 @@ pre-commit run --all-files
 ```
 
 Then `npm run dev` and look at every state, in both themes, at a phone width; and `npm run storybook` for the stories.
-Push, and read the Chromatic results against the `visual-snapshots` skill.
+Push, mark the pull request ready for review (Chromatic skips drafts), and read its results against the `visual-snapshots` skill.
 Run through `docs/user_tests/template.md` on the PR preview once it deploys.
 
 ## 6. Remove the template scaffolding
