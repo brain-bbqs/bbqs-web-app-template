@@ -106,7 +106,7 @@ None of this is code, and none of it can be done from the template; each is a se
   The `setup-chromatic` skill (installed from [con/skills](https://github.com/con/skills) by `apm install --frozen`, see `AGENTS.md`) walks through creating the two projects and writes the developer-facing section on stories versus Playwright snapshots; the stories, tests, configs and workflows it describes are already here.
 - **Codecov**: add the repository; `.github/.codecov.yml` is already in place.
 - **pre-commit.ci**: install it on the repository; `.pre-commit-config.yaml` already skips the `eslint` hook there.
-- **Dependabot** reviews go to the reviewer named in `.github/dependabot.yml`; change it if this app's maintainer differs.
+- **Dependabot** assigns its pull requests to the person named in `.github/dependabot.yml`; change it if this app's maintainer differs.
 - **Branch protection** on `main`: require the Lint, Test and Version Check workflows.
 
 ## 5. Verify before merging
