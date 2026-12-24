@@ -139,6 +139,9 @@ jobs:
             --storybook-build-dir "$RUNNER_TEMP/storybook-static"
             # Changes are reviewed in Chromatic, from its status check, not by failing this run.
             --exit-zero-on-changes
+            # Captures every page every time. The CLI would otherwise skip those it traces no change to,
+            # and nothing ties a page drawn from a test's archive to the files behind it.
+            --no-only-changed
           )
           if [[ "$AUTO_ACCEPT" == true ]]; then
             args+=(--auto-accept-changes)
