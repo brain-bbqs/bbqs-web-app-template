@@ -63,7 +63,8 @@ grep -rn --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=apm_modules
   An app served at the default `<owner>.github.io/<app-name>` instead (one outside the brain-bbqs organization, or without a DNS record) has no `public/CNAME` and deletes the `pages-base-url` line from `preview.yml`, whose action then defaults to that address; the built app's relative `base` already works under the sub-path.
 - `Web App Template` → the display title, in: `index.html` (`<title>`, `<h1>`, the header logo's `alt`), `README.md`, both files under `.github/ISSUE_TEMPLATE/`, `src/assets/app-logo.svg` and `tests/integration/smoke.spec.ts`.
 - The subtitle under the header in `index.html`, and the one-line description at the top of `README.md` and in `package.json`: what the app does, from the reader's side, in one sentence.
-- The logo: replace `src/assets/app-logo.svg` with the app's own mark (it is the header logo and the favicon; add PNG favicon sizes the way encoding-helper does if the app wants them).
+- The logo: replace the placeholder `src/assets/app-logo.svg` (the header logo, the favicon and the README's image) with the app's own mark, following `docs/app-icon.md`.
+  The choice of drawing is the person's: show the variants, and carry on with the other steps while you wait.
   Leave `bbqs-logo.png` and `con-logo.png` alone; they are the organization's marks, identical across every app.
 - The README's credit lines: keep "Built & maintained by" and the funding line; add a "Conception & prototype by" line if there is one to credit (see clip-extractor's README).
 - The workflow guards are not renamed; they are deleted in step 6.
