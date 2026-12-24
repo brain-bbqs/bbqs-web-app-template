@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+#### 🏠 Internal
+
+- Moved to Node.js 26 and current major versions of the development tools, with quarterly npm updates through Dependabot and type-checked tests ([#24](https://github.com/brain-bbqs/web-app-template/pull/24))
+
 ## 0.1.7
 
 #### 🏠 Internal
