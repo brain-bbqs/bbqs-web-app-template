@@ -26,6 +26,13 @@ The template already builds its tooling on `@brain-bbqs/config`, takes its size 
 Its shell behaviour comes from `@brain-bbqs/ui` too: `initThemeToggle` flips and stores the theme under the app's `THEME_KEY`, `renderVersion` fills the footer's version stamp, `getShellElements`, `getWhatsNewElements` and `required` back the lookups in `src/ui/elements.ts`, `initWhatsNew` renders `CHANGELOG.md` into the What's New modal and opens it from the footer link or at `#changelog`, and `bindDropzone` with `showDropzoneReject` does the dropzone's drag, click and pick plumbing, leaving `src/ui/dropzone.ts` to say what a drop or a pick means.
 The other packages are being adopted app by app in the order `docs/ADOPTION.md` there gives, so a sibling may still carry a local copy of something a package now provides: follow the package, not the copy.
 
+## Skills installed from con/skills
+
+`setup-chromatic` is not kept in this repository: `apm.yml` installs it from [con/skills](https://github.com/con/skills), pinned to a released version, and `apm.lock.yaml` records the commit that release's tag points at.
+Run `apm install --frozen` before starting work to restore it, with the two con/skills skills it depends on (`analyze-duplicates` and `con-skill-conventions`), into `.claude/skills/` (APM is the `apm-cli` package on PyPI, 0.37 or later for this lockfile).
+Those copies are generated and git-ignored, so a fix to one goes to con/skills as a pull request, and the version in `apm.yml` then moves to the release that carries it.
+Report a failed restore rather than working as if the skill were loaded.
+
 ## When the template is at fault, fix it where it came from
 
 A defect in the shell, a config that is wrong for every app, or guidance that led a setup astray belongs in [`brain-bbqs/web-app-template`](https://github.com/brain-bbqs/web-app-template), so the next app is generated with the fix already in place.
@@ -47,6 +54,7 @@ Name the rule, and give just enough of the failure to show why the rule exists.
 - Follow assertion style (actual on left, expected on right).
 - Always bump the version in `package.json` appropriately when any file under `src/`, `configs/`, `index.html`, or `package.json`/`package-lock.json` itself, is changed (`tests/` and `stories/` do not count).
   Bump once per PR: if the version was already bumped by earlier work on the same PR/branch and it hasn't been merged yet, do not bump it again for follow-up commits on that same PR; keep adding entries under the existing top-most `CHANGELOG.md` heading instead.
+  Dependabot's pull requests are the exception: it cannot bump the version, so the version check skips them.
 - This project has no formal releases, so there is no `## Upcoming` staging section in `CHANGELOG.md`.
   Leave a short description of the change or addition directly under the top-most version heading (the same version just bumped in `package.json`; create the heading if it does not yet exist) under the appropriate subsection (`#### 🚀 Enhancement`, `#### 🐛 Bug Fix`, or `#### 🏠 Internal`); create the subsection if it does not yet exist; include the GitHub PR link at the end of each entry in the format `([#N](https://github.com/brain-bbqs/web-app-template/pull/N))`.
 - Keep `CHANGELOG.md` entries to a single sentence each, roughly 25 words or fewer: what changed, from the reader's side.

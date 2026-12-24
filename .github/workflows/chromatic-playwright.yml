@@ -1,6 +1,13 @@
 name: Chromatic (Playwright)
 
-on: push
+# Runs the snapshot tests and builds a Storybook from their archives without the project token, then
+# uploads it to Chromatic: for this repository's own commits from the `publish` job below, the only
+# one that holds the token; for a fork's pull request or a branch Dependabot pushed, whose runs get
+# no project token, from `chromatic-publish.yml`, which runs from the default branch.
+
+on:
+  push:
+  pull_request:
 
 permissions:
   contents: read
@@ -8,9 +15,9 @@ permissions:
 jobs:
   chromatic-playwright:
     name: Run Chromatic (Playwright)
-    # Dependabot-triggered runs cannot read Actions secrets, so the Chromatic project token is
-    # unavailable; skip instead of failing. The template itself has no Chromatic project either.
-    if: github.actor != 'dependabot[bot]' && github.repository != 'brain-bbqs/bbqs-web-app-template'
+    # A branch of this repository is already built on push, so only a fork's pull request is built
+    # as one.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     # Pinned rather than ubuntu-latest: a runner image bump (system fonts, antialiasing,
     # rasterizer) shifts screenshot pixels on its own, with no code change to explain it.
     runs-on: ubuntu-24.04
@@ -18,13 +25,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          # The commit Chromatic reports on, rather than the merge commit a pull request would
+          # otherwise check out.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # The whole history, for the behind-main report below.
           fetch-depth: 0
 
       - name: Report the runner image
         # The ubuntu-24.04 label is not a fixed machine: the image behind it is rebuilt roughly
-        # weekly, and a new one brings new fonts and rasterizer libraries, which move text pixels
-        # on their own. Printed so a snapshot diff with no code change behind it can be checked
-        # against the image its baseline was drawn on.
+        # weekly, and a new one brings new fonts and rasterizer libraries. Printed so a snapshot
+        # diff with no code change behind it can be checked against the image its baseline used.
+        # (A block scalar: the colon in the message would otherwise make this line invalid YAML.)
         run: |
           echo "Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
 
@@ -45,23 +56,94 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+        # --with-deps installs system libraries and needs root, which the runner has and a
+        # developer's machine does not; locally, `npx playwright install chromium` is enough.
+        run: npx playwright install chromium --with-deps
 
       - name: Run Playwright tests
         run: npm run test:chromatic
         env:
-          # Pins the footer's version string so a version bump alone does not re-snapshot the page.
+          # Read by the app's Vite config (not by Chromatic) during the build that the Playwright
+          # config's webServer command runs: pins the footer's version string so a version bump
+          # alone does not re-snapshot the page.
           CHROMATIC_STATIC_VERSION: "true"
 
-      - name: Run Chromatic
-        uses: chromaui/action@v18.10.1
+      - name: Build archive Storybook
+        # Turns the archives under test-results/ into a Storybook. Called through its path rather
+        # than `npm exec`, which would take `--output-dir` as one of its own options.
+        run: ./node_modules/.bin/build-archive-storybook --output-dir=storybook-static
+
+      - name: Upload archive Storybook
+        # The name the `publish` job below and `chromatic-publish.yml` download; kept a day, long
+        # enough for either to run.
+        uses: actions/upload-artifact@v7
         with:
-          projectToken: ${{ secrets.CHROMATIC_PLAYWRIGHT_PROJECT_TOKEN }}
-          playwright: true
+          name: chromatic-build
+          path: storybook-static/
+          retention-days: 1
+
+  publish:
+    # The only job that holds the project token; see the header for which commits it uploads.
+    name: Publish to Chromatic (Playwright)
+    needs: chromatic-playwright
+    # The template has no Chromatic projects.
+    if: github.repository != 'brain-bbqs/bbqs-web-app-template' && github.event_name == 'push' && github.event.repository.fork == false && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The whole history, which Chromatic picks the baselines from.
+          fetch-depth: 0
+          # Leaves the job's token out of the checkout's .git/config.
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install the Chromatic CLI
+        # The `chromatic` devDependency, at the version the lockfile pins, with no package's install
+        # script run in the job that holds the token.
+        run: npm ci --ignore-scripts
+
+      - name: Download the build
+        uses: actions/download-artifact@v8
+        with:
+          name: chromatic-build
+          path: ${{ runner.temp }}/storybook-static
+
+      - name: Publish to Chromatic
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PLAYWRIGHT_PROJECT_TOKEN }}
+          # A push to the default branch becomes the new baseline on its own: its changes were
+          # reviewed on their pull request, and without this every merge leaves a build waiting for
+          # review. The full ref, since a tag may carry the branch's name.
+          AUTO_ACCEPT: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          # Said plainly, rather than left to the CLI's invalid-options error.
+          if [[ -z "$CHROMATIC_PROJECT_TOKEN" ]]; then
+            echo "::error::The CHROMATIC_PLAYWRIGHT_PROJECT_TOKEN secret is not set."
+            exit 1
+          fi
+          args=(
+            --storybook-build-dir "$RUNNER_TEMP/storybook-static"
+            # Changes are reviewed in Chromatic, from its status check, not by failing this run.
+            --exit-zero-on-changes
+            # Captures every page every time. The CLI would otherwise skip those it traces no change to,
+            # and nothing ties a page drawn from a test's archive to the files behind it.
+            --no-only-changed
+          )
+          if [[ "$AUTO_ACCEPT" == true ]]; then
+            args+=(--auto-accept-changes)
+          fi
+          ./node_modules/.bin/chromatic "${args[@]}"
