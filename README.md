@@ -52,7 +52,7 @@ Three conventions do most of the work of keeping the apps alike:
 - **The changelog feeds the page.** `CHANGELOG.md` is imported raw and rendered into the What's New modal (`@brain-bbqs/ui`'s `initWhatsNew`), also reachable at `#changelog`, so a change is described once, for the person using the app.
 - **`?test` injections.** A URL like `?test&mock_file` drives the deployed page into a real UI state with no local file, no sign-in and no network, so a person can eyeball each state live and the Chromatic snapshots can capture it deterministically. `?test` alone is a no-op.
 
-Local development:
+Local development, on the Node.js version `.nvmrc` names:
 
 ```bash
 npm ci
