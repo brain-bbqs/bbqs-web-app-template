@@ -12,8 +12,10 @@ concurrency: preview-${{ github.ref }}
 
 jobs:
   deploy-preview:
-    # Never in the template itself (see deploy.yml); true, and so run, in every generated app.
-    if: github.repository != 'brain-bbqs/bbqs-web-app-template'
+    # A fork's pull request gets a read-only GITHUB_TOKEN whatever `permissions:` asks for, so its
+    # push to gh-pages would be refused.
+    # Never in the template itself either (see deploy.yml); that part is true in every generated app.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.repository != 'brain-bbqs/bbqs-web-app-template'
     runs-on: ubuntu-latest
     permissions:
       contents: write

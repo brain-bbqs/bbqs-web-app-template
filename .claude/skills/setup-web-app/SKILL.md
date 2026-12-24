@@ -136,6 +136,7 @@ These pieces document the template itself, not the generated app; delete them in
 - The `if: github.repository != 'brain-bbqs/bbqs-web-app-template'` conditions in `.github/workflows/` (`deploy.yml`, `preview.yml`, the `publish` jobs in `chromatic-storybook.yml`, `chromatic-playwright.yml` and `chromatic-publish.yml`, and the Codecov step in `lint.yml`).
   They exist so the template does not deploy a placeholder page or fail on secrets it does not have; this repository is not the template, so each condition is already true and every trigger runs.
   Deleting them is tidiness rather than a fix, and leaving them costs this app nothing.
+  Where one is part of a longer condition, delete that part alone: the rest keeps a fork's or Dependabot's runs from failing on secrets they do not get.
 - `CHANGELOG.md`: replace its contents with a single `## 0.1.0` heading and one `#### 🏠 Internal` entry describing this setup PR, so the What's New modal opens on the app's own history.
   Leave `package.json` at `0.1.0`.
 - The **What belongs in an app repository** paragraph in `AGENTS.md` stays; it is about the app.
