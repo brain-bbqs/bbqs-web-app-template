@@ -26,6 +26,7 @@ Add one section per feature of the app, with one checkbox per thing a person wou
 - [ ] The app is usable in both light and dark OS/browser theme, and the header toggle flips between them
 - [ ] Basic responsiveness: window resized narrower doesn't break layout or hide controls
 - [ ] Loading the page shows no unexpected errors in the browser console
+- [ ] With the browser's network panel open, using each feature in both themes and a narrow window contacts only the app's own host and those `SECURITY.md` names
 - [ ] Can navigate to all hyperlinks in the bottom-left, and "What's New" opens with the current version's entry
 
 ## Extra notes

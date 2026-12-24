@@ -1,6 +1,6 @@
 ---
 name: frontend-security
-description: Threat-model checklist for this repo's client-side security (XSS surface, credential/token storage, CodeQL "clear text storage" alerts). Use whenever adding/reading a scanner alert about storing a token/credential/secret, whenever adding or reviewing any `innerHTML`/`outerHTML`/`insertAdjacentHTML` usage, before adding a new runtime dependency or third-party script, or when deciding how long an auth token should persist client-side.
+description: Threat-model checklist for this repo's client-side security (XSS surface, credential/token storage, CodeQL "clear text storage" alerts, requests to third parties). Use whenever adding/reading a scanner alert about storing a token/credential/secret, whenever adding or reviewing any `innerHTML`/`outerHTML`/`insertAdjacentHTML` usage, before adding a new runtime dependency or third-party script, before adding a web font, analytics, map tiles or anything else loaded from another host, or when deciding how long an auth token should persist client-side.
 ---
 
 # Frontend security checklist
@@ -30,6 +30,7 @@ Instead:
 ## Other things to keep true
 
 - No third-party `<script>` tags or CDN includes in `index.html`; only this app's own bundled module loads at runtime.
+- No fonts, stylesheets, images, map tiles, data files or analytics from a third party either; each request tells it the visitor's IP address and which app they are on, so ship the file with the app (`SECURITY.md` names the exceptions).
 - Keep runtime dependencies minimal (the template ships with none); a compromised dependency is the other realistic path to a token leaking even without a bug in this app's own code.
 - A user's token goes only to the API that issued it, never forwarded to a companion service; a service that needs a lookup does it with its own server-side key.
 

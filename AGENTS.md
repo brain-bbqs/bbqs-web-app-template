@@ -75,7 +75,7 @@ Name the rule, and give just enough of the failure to show why the rule exists.
 - When a request is genuinely ambiguous, ask at the end of your reply and stop there.
   Waiting for an answer is fine, there is no time pressure to guess.
   Bundle related questions into one message rather than asking them one at a time.
-- Before storing any new credential/token client-side, adding/changing `innerHTML`/`outerHTML`/`insertAdjacentHTML` usage, adding a runtime dependency, or responding to a CodeQL "clear text storage of sensitive data" alert, read `SECURITY.md` (the `frontend-security` skill is its triggerable summary).
+- Before storing any new credential/token client-side, adding/changing `innerHTML`/`outerHTML`/`insertAdjacentHTML` usage, adding a runtime dependency, loading anything from another host, or responding to a CodeQL "clear text storage of sensitive data" alert, read `SECURITY.md` (the `frontend-security` skill is its triggerable summary).
 - Every commit must include a `Co-Authored-By` trailer identifying the tool and the model that wrote it.
 
 ## Code style
@@ -85,6 +85,7 @@ Name the rule, and give just enough of the failure to show why the rule exists.
 - Dynamic strings (file names, API responses, anything a user or a file supplies) reach the DOM through `.textContent`, never by concatenation into `innerHTML`.
   A hardcoded static template assigned via `innerHTML` is fine.
 - No third-party `<script>` tags or CDN includes in `index.html`; only this app's own bundled module loads at runtime.
+  No fonts, stylesheets, images or analytics from a third party either: each request gives it the visitor's IP address, so ship the file with the app (`SECURITY.md` names the exceptions).
   Keep runtime dependencies minimal and each one justified.
 - Controls are drawn as inline SVG stroked with `currentColor` rather than emoji: Windows renders emoji in color presentation, while a stroked path stays monochrome and follows the theme.
   Decorative emoji in body text, marked `aria-hidden`, are fine.

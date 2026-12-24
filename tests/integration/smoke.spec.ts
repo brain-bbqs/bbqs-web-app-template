@@ -3,6 +3,9 @@ import { seedTheme } from "@brain-bbqs/test-utils/playwright";
 import { THEME_KEY } from "../../src/lib/settings";
 import { dropFile } from "./helpers/drop";
 
+// Hosts other than its own that the page may contact on opening, each explained in SECURITY.md.
+const ALLOWED_HOSTS: string[] = [];
+
 test.describe("Web App Template shell", () => {
   test("renders branding, version, and the picker", async ({ page }) => {
     // Wide enough that the corner watermark and footer bar stay in their fixed, viewport-anchored
@@ -63,6 +66,25 @@ test.describe("Web App Template shell", () => {
     await expect(page.locator("#file-card")).toBeVisible();
     await expect(page.locator("#load-card")).toBeHidden();
     await expect(page.locator("#file-summary-name")).toHaveText("test-injection-mock-file.txt");
+  });
+
+  // Any request, even one the network blocks, counts: it would tell that host the visitor's IP address.
+  test("contacts no host but its own on opening", async ({ page }) => {
+    const hosts = new Set<string>();
+    page.on("request", (request) => {
+      const { protocol, host } = new URL(request.url());
+      if (/^https?:$/.test(protocol)) hosts.add(host);
+    });
+    // Both states, since a font or background image is requested only once something visible uses it.
+    await page.goto("/");
+    await expect(page.locator("#dropzone")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.goto("/?test&mock_file");
+    await expect(page.locator("#file-card")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
+    const expected = [new URL(page.url()).host, ...ALLOWED_HOSTS];
+    expect([...hosts].filter((host) => !expected.includes(host))).toEqual([]);
   });
 
   test("boots for real when ?test names nothing to fake", async ({ page }) => {

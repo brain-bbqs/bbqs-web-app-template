@@ -84,6 +84,7 @@ Then, for the app itself:
 - **Give every state worth a screenshot a `?test` injection**: extend `TestInjection` in `src/lib/testInjection.ts`, substitute the fake in `src/main.ts` at the one point the real code path would read a file or make a call, and add a row to `docs/README.md`.
   Read the `visual-snapshots` skill before writing one; it says what makes a fake honest.
 - **Add runtime dependencies to `package.json` `dependencies`** only with a reason, and lazy-load anything heavy (ffmpeg.wasm, a video parser) so the first paint stays fast; encoding-helper's `configs/vite.config.ts` shows the chunking rule for that.
+- **Load nothing from a third party** (Google Fonts, an analytics service, a CDN, a map-tile server), since each request gives that server the visitor's IP address: ship the file with the app, and read `SECURITY.md` for how and for the exceptions.
 - Do not add a "Clear cache" footer control, sign-in, or an educational toggle unless the app needs one; when it does, use the `@brain-bbqs/*` package that provides it (sign-in is `@brain-bbqs/ember-client` plus the `ui` account menu), or copy the sibling that has it (bbqs-uploader, clip-extractor and encoding-helper respectively) rather than designing a new one.
 
 ## 3. Tests and stories
@@ -91,7 +92,9 @@ Then, for the app itself:
 - A unit test per `src/lib/` module; jsdom tests for `src/ui/` modules against hand-built elements (see `tests/unit/dropzone.test.ts`).
 - One `tests/unit/main.<scenario>.test.ts` per boot scenario, through `tests/unit/helpers/mainHarness.ts`; the plain boot and each `?test` injection worth its own file.
   That harness is `createMainHarness` from `@brain-bbqs/test-utils/vitest`; pass it `canvas` or `observers` if `main.ts` draws or observes at boot, rather than stubbing them by hand.
-- `tests/unit/elements.test.ts` keeps `index.html` and `src/ui/elements.ts` in step through `expectIdContract` from `@brain-bbqs/test-utils/vitest`; register every new id in `getElements()` rather than listing it in `pageOnly`.- `tests/integration/smoke.spec.ts` covers the shell; add a spec per feature, driving the page the way a person would, with `?test` injections rather than `page.route` stubbing wherever they reach the same state.
+- `tests/unit/elements.test.ts` keeps `index.html` and `src/ui/elements.ts` in step through `expectIdContract` from `@brain-bbqs/test-utils/vitest`; register every new id in `getElements()` rather than listing it in `pageOnly`.
+- `tests/integration/smoke.spec.ts` covers the shell; add a spec per feature, driving the page the way a person would, with `?test` injections rather than `page.route` stubbing wherever they reach the same state.
+  Its `contacts no host but its own on opening` test fails when a state it opens contacts another host: add each new `?test` state to it, and a host the app must contact to `ALLOWED_HOSTS`, with the reason in `SECURITY.md`.
 - `tests/chromatic/app.chromatic.test.ts` snapshots each page state at every viewport in `VIEWPORTS` and fails on sideways overflow, through `forEachViewport` and `expectNoHorizontalOverflow` from `@brain-bbqs/test-utils/playwright`; add a `forEachViewport` call per new state.
 - A story per component state, in both themes (see `stories/Dropzone.stories.ts`), and keep `stories/App.stories.ts` rendering the real `index.html` with each loaded state applied by hand.
 - Ratchet the coverage thresholds in `configs/vitest.config.ts` to just below what `npm run test:coverage` measures once the app's tests are in.
