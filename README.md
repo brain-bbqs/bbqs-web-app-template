@@ -43,7 +43,7 @@ So a repository generated from it holds only what makes the app different from i
 | `configs/`              | Every tool's configuration, out of the repository root, each a thin call into the shared `@brain-bbqs/config` package: Vite, Vitest, Playwright, Storybook, ESLint, Prettier, TypeScript; codespell.                      |
 | `.github/workflows/`    | Lint (typecheck, lint, unit tests with coverage to Codecov), Test (Playwright), Version Check (a `package.json` bump per PR), Deploy (to `gh-pages`), PR preview, and the two Chromatic builds and their upload.          |
 | `CHANGELOG.md`          | One entry per PR, in the reader's words. It is what the What's New modal shows, so it is the app's release notes.                                                                                                         |
-| `docs/`                 | `README.md` lists the `?test&...` live test injections; `user_tests/` holds the manual checklist and one filled copy per tester.                                                                                          |
+| `docs/`                 | `README.md` lists the `?test&...` live test injections; `app-icon.md` is the guide to giving the app its own icon; `user_tests/` holds the manual checklist and one filled copy per tester.                               |
 | `AGENTS.md`, `.claude/` | The conventions an agent (or a person) works to, the setup skill, the kept skills (`frontend-security`, `reuse-license-setup`, `visual-snapshots`), and `setup-chromatic` via `apm.yml`. `CLAUDE.md` imports `AGENTS.md`. |
 
 Three conventions do most of the work of keeping the apps alike:
