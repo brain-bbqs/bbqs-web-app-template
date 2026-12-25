@@ -65,6 +65,7 @@ grep -rn --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=apm_modules
 - The subtitle under the header in `index.html`, and the one-line description at the top of `README.md` and in `package.json`: what the app does, from the reader's side, in one sentence.
 - The logo: replace the placeholder `src/assets/app-logo.svg` (the header logo, the favicon and the README's image) with the app's own mark, following `docs/app-icon.md`.
   The choice of drawing is the person's: show the variants, and carry on with the other steps while you wait.
+  Until one is chosen, leave the pull request a draft and say in it that the logo is still open.
   Leave `bbqs-logo.png` and `con-logo.png` alone; they are the organization's marks, identical across every app.
 - The README's credit lines: keep "Built & maintained by" and the funding line; add a "Conception & prototype by" line if there is one to credit (see clip-extractor's README).
 - The workflow guards are not renamed; they are deleted in step 6.
@@ -125,7 +126,7 @@ pre-commit run --all-files
 ```
 
 Then `npm run dev` and look at every state, in both themes, at a phone width; and `npm run storybook` for the stories.
-Push, mark the pull request ready for review (Chromatic skips drafts), and read its results against the `visual-snapshots` skill.
+Push, mark the pull request ready for review once the logo is chosen (Chromatic skips drafts), and read its results against the `visual-snapshots` skill.
 Run through `docs/user_tests/template.md` on the PR preview once it deploys.
 
 ## 6. Remove the template scaffolding

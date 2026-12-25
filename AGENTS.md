@@ -88,6 +88,7 @@ Name the rule, and give just enough of the failure to show why the rule exists.
   Keep runtime dependencies minimal and each one justified.
 - Controls are drawn as inline SVG stroked with `currentColor` rather than emoji: Windows renders emoji in color presentation, while a stroked path stays monochrome and follows the theme.
   Decorative emoji in body text, marked `aria-hidden`, are fine.
+- The app's own icon (header logo, favicon and README image) follows `docs/app-icon.md`.
 - Light and dark theme values come from `@brain-bbqs/ui`'s `tokens.css`, and its layout knobs are listed in that package's README.
   To add a color or change a value, redeclare it on `:root` after the imports in `src/style.css`, in a light block and two identical dark blocks updated together; never copy a shared rule in to change it.
   Every color is a token; no component carries a hex value of its own.

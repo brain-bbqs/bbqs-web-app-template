@@ -12,18 +12,19 @@ The small icons on controls follow [**Code style** in `AGENTS.md`](../AGENTS.md#
    A drawing cannot be judged from its SVG text, so the agent renders the sheet, looks at it and fixes what is wrong before showing it.
 3. **The person** picks one and asks for changes, one round at a time, with a new contact sheet each round.
 4. **The agent** draws the favicon as a second, simpler drawing, and shows it the same way.
-5. **The agent** saves both drawings under the names [below](#the-files), makes the PNGs and links the files.
+   If the full mark is already readable at 16 px, it skips this step and uses `app-logo.svg` wherever `app-favicon.svg` appears below.
+5. **The agent** saves the drawings under the names [below](#the-files), makes the PNGs and links the files.
    `app-logo.svg` overwrites the placeholder.
    The app's title goes in each SVG's `aria-label` and in the logo's `alt` in `index.html` and `README.md`.
 6. **The person** looks at the browser tab, the header in both themes and the README on GitHub.
 
 A prompt for the first two steps:
 
-> Design an icon for this app, following docs/app-icon.md. The app `<what it does, in one sentence>`. The glyph should suggest `<the action or object its users would recognize>`. `<Start from the flame-and-brain mark of the sibling apps. | Give it a mark of its own.>` Show me the variants on one contact sheet and wait for my choice.
+> Design an icon for this app, following docs/app-icon.md. The app `<what it does, in one sentence>`. The glyph should suggest `<the action or object its users would recognize>`. `<It works with the EMBER archive, so start from the EMBER logo's flame and brain, as the sibling apps do. | Give it a mark of its own.>` Show me the variants on one contact sheet and wait for my choice.
 
 ## Best practices
 
-- **Start from the siblings' mark if the app is an EMBER companion**, so that it is recognized as one of them.
+- **Start from the EMBER logo's flame and brain, as the siblings do, if the app works with the [EMBER archive](https://emberarchive.org/about)**, so that it is recognized as one of them.
   [clip-extractor](https://github.com/brain-bbqs/clip-extractor/blob/main/src/assets/clip-extractor-icon.svg), [encoding-helper](https://github.com/brain-bbqs/encoding-helper/blob/main/src/assets/encoding-helper-icon.svg) and [bbqs-uploader](https://github.com/brain-bbqs/bbqs-uploader/blob/main/src/assets/bbqs-uploader-logo.svg) share the flame and brain, in a gradient of `#f9ed32`, `#ed1c24` and `#810915`.
   What differs is the white glyph in the round badge at the lower right.
 - **One idea per icon, and no words.**
@@ -40,6 +41,7 @@ A prompt for the first two steps:
   Change the drawing there and make the PNGs again, never edit a PNG.
 - **Use another project's logo only with its permission**, and record its license in `REUSE.toml`.
   The blanket entry there declares every file MIT and the Center for Open Neuroscience's, so add an entry for the logo's files below it, with `precedence = "override"`, and the license text under `LICENSES/` (see the `reuse-license-setup` skill).
+  A logo used by permission alone has no standard license: name it `LicenseRef-<name>` in that entry, and put the terms of the permission in `LICENSES/LicenseRef-<name>.txt`.
 - **Commit only the files that `index.html` or `README.md` refers to.**
   Rejected variants and spare sizes are clutter that someone has to track down and delete later.
 
@@ -73,20 +75,20 @@ import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const icons = [
-  { svg: "app-favicon.svg", png: "app-favicon-32.png", size: 32, background: "transparent" },
-  { svg: "app-favicon.svg", png: "app-favicon-16.png", size: 16, background: "transparent" },
-  // Opaque, since iOS does not keep transparency.
-  { svg: "app-logo.svg", png: "app-icon-180.png", size: 180, background: "white" },
+  { svg: "app-favicon.svg", png: "app-favicon-32.png", size: 32, margin: 0, background: "transparent" },
+  { svg: "app-favicon.svg", png: "app-favicon-16.png", size: 16, margin: 0, background: "transparent" },
+  // Opaque and with a margin, since iOS does not keep transparency and rounds the corners.
+  { svg: "app-logo.svg", png: "app-icon-180.png", size: 180, margin: 18, background: "white" },
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH });
 const page = await browser.newPage();
-for (const { svg, png, size, background } of icons) {
+for (const { svg, png, size, margin, background } of icons) {
   const data = readFileSync(`src/assets/${svg}`, "base64");
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`
     <body style="margin: 0; background: ${background}">
-      <img src="data:image/svg+xml;base64,${data}" style="display: block; width: 100vw; height: 100vh" />
+      <img src="data:image/svg+xml;base64,${data}" style="display: block; box-sizing: border-box; width: 100vw; height: 100vh; padding: ${margin}px" />
     </body>`);
   await page.screenshot({ path: `src/assets/${png}`, omitBackground: true });
 }
